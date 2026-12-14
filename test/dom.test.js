@@ -142,6 +142,14 @@ describe('audit', () => {
 
 describe('watch', () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+  // Waits until `done()` is true instead of guessing how long the audit takes (CI runners can be slow).
+  const until = async (done, timeout = 2000) => {
+    const start = Date.now();
+    while (!done()) {
+      if (Date.now() - start > timeout) throw new Error('timed out waiting for the audit');
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+  };
 
   test('reports when a skeleton is replaced by real content', async () => {
     const doc = new FakeDocument();
@@ -158,7 +166,7 @@ describe('watch', () => {
 
     first.replaceWith(realCard(doc));
     second.replaceWith(realCard(doc, { left: 320, titleHeight: 16 }));
-    await settle();
+    await until(() => reports.length === 2);
 
     assert.deepEqual(reports, [['kart-1', 0], ['#1', 5]]);
     assert.equal(logger.calls.info.length, 1);
@@ -178,7 +186,7 @@ describe('watch', () => {
     list.append(late);
     await settle();
     late.replaceWith(realCard(doc));
-    await settle();
+    await until(() => reports.length === 1);
 
     assert.deepEqual(reports, [0]);
     stop();
@@ -205,7 +213,7 @@ describe('watch', () => {
     img.setRect(100, 50, 200, 300);
     img.complete = true;
     img.dispatch('load');
-    await settle();
+    await until(() => reports.length === 1);
     assert.deepEqual(reports, [0]);
     stop();
   });
