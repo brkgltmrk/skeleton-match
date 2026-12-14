@@ -1,0 +1,59 @@
+/*
+ * skeleton-match: base styles for skeletons produced by toHTML() / createSkeleton().
+ * Customise with the custom properties below.
+ */
+
+.sk {
+  --sk-color: #e3e6ea;
+  --sk-highlight: #f2f4f6;
+  --sk-duration: 1.4s;
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* Lets bones use cqw units: 1cqw = 1% of the skeleton's own width. */
+  container-type: inline-size;
+}
+
+.sk-bone {
+  position: absolute;
+  box-sizing: border-box;
+  background-color: var(--sk-color);
+  background-image: linear-gradient(90deg, var(--sk-color) 0%, var(--sk-highlight) 50%, var(--sk-color) 100%);
+  background-size: 200% 100%;
+  animation: sk-shimmer var(--sk-duration) ease-in-out infinite;
+}
+
+/* A text bone spans the full line box; draw only the middle, where the glyphs are. */
+.sk-bone[data-sk='text'] {
+  clip-path: inset(22% 0 round 3px);
+}
+
+.sk[data-sk-animate='false'] .sk-bone {
+  animation: none;
+  background-image: none;
+}
+
+@keyframes sk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-bone {
+    animation: none;
+    background-image: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sk {
+    --sk-color: #2a2e33;
+    --sk-highlight: #363b41;
+  }
+}
