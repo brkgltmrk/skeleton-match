@@ -1,0 +1,50 @@
+{
+  "name": "skeleton-match",
+  "version": "0.1.0",
+  "description": "Measure a real card once, get a loading skeleton with the exact same box sizes (px or container-query cqw units), and a dev-mode auditor that reports pixel differences between skeleton and content.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core.js",
+    "./skeleton-match.css": "./src/skeleton-match.css"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "skeleton",
+    "skeleton-loader",
+    "loading",
+    "placeholder",
+    "cls",
+    "layout-shift",
+    "container-queries",
+    "vanilla-js"
+  ],
+  "author": "Burak Gültomruk (https://github.com/brkgltmrk)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brkgltmrk/skeleton-match.git"
+  },
+  "bugs": "https://github.com/brkgltmrk/skeleton-match/issues",
+  "homepage": "https://github.com/brkgltmrk/skeleton-match#readme",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  }
+}
