@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>skeleton-match · carousel (px)</title>
+  <link rel="stylesheet" href="../src/skeleton-match.css">
+  <link rel="stylesheet" href="./demo.css">
+  <style>
+    .carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+    }
+    .carousel > * { flex: 0 0 160px; scroll-snap-align: start; }
+    .card { border-radius: 10px; }
+    .card .poster { aspect-ratio: 2 / 3; border-radius: 10px; }
+    .card .title { margin: 8px 6px 0; font-size: 14px; line-height: 20px; }
+    .card .meta { margin: 2px 6px 8px; font-size: 12px; line-height: 16px; }
+    .carousel.broken .card .title { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Carousel with fixed <code>px</code> slides</h1>
+  <p>
+    <label><input type="checkbox" id="broken"> Simulate a mismatch (real titles 6px lower)</label>
+    <button id="reload" type="button">Reload</button>
+    Open the console to see the auditor's report.
+  </p>
+  <div class="carousel" id="carousel" aria-busy="true"></div>
+
+  <script type="module">
+    import { measure, createSkeleton, watch } from '../src/index.js';
+    import { films, cardHTML, delay } from './demo-data.js';
+
+    const carousel = document.getElementById('carousel');
+    carousel.innerHTML = cardHTML(films[0]);
+    const template = measure(carousel.firstElementChild);
+
+    watch(carousel, { name: 'carousel slide' });
+
+    async function load() {
+      carousel.classList.toggle('broken', document.getElementById('broken').checked);
+      carousel.setAttribute('aria-busy', 'true');
+      carousel.replaceChildren(...films.map(() => createSkeleton(template)));
+      await delay(1200);
+      [...carousel.children].forEach((skeleton, i) => {
+        skeleton.outerHTML = cardHTML(films[i]);
+      });
+      carousel.setAttribute('aria-busy', 'false');
+    }
+
+    document.getElementById('reload').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>

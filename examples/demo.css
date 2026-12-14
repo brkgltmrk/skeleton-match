@@ -1,0 +1,24 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 24px;
+  max-width: 1100px;
+  color: #1f2328;
+}
+.card {
+  overflow: hidden;
+  background: #f6f8fa;
+}
+.card .title,
+.card .meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .title { font-weight: 600; }
+.card .meta { color: #57606a; }
+.card h3, .card p { margin: 0; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0d1117; color: #e6edf3; }
+  .card { background: #161b22; }
+  .card .meta { color: #8b949e; }
+}
