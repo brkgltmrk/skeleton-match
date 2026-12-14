@@ -121,13 +121,13 @@ function report(diffs, { logger, name, tolerance }) {
  *
  * @param {Element} skeletonEl
  * @param {Element} realEl
- * @param {{tolerance?: number, selector?: string, name?: string, logger?: Pick<Console, 'warn'|'info'>|null}} [options]
+ * @param {{tolerance?: number, textWidth?: boolean, selector?: string, name?: string, logger?: Pick<Console, 'warn'|'info'>|null}} [options]
  * @returns {import('./core.js').Diff[]}
  */
-export function audit(skeletonEl, realEl, { tolerance = 1, selector = '[data-sk]', name = '', logger = console } = {}) {
+export function audit(skeletonEl, realEl, { tolerance = 1, textWidth = false, selector = '[data-sk]', name = '', logger = console } = {}) {
   assertElement(skeletonEl, 'audit');
   assertElement(realEl, 'audit');
-  const diffs = compare(measure(skeletonEl, { selector: '[data-sk]' }), measure(realEl, { selector }), { tolerance });
+  const diffs = compare(measure(skeletonEl, { selector: '[data-sk]' }), measure(realEl, { selector }), { tolerance, textWidth });
   report(diffs, { logger, name: name || skeletonEl.getAttribute('data-sk-name') || '', tolerance });
   return diffs;
 }
@@ -165,7 +165,7 @@ function imagesSettled(el, timeout) {
  *
  * @param {Element} container
  * @param {{
- *   skeleton?: string, selector?: string, tolerance?: number, name?: string,
+ *   skeleton?: string, selector?: string, tolerance?: number, textWidth?: boolean, name?: string,
  *   settle?: number, logger?: Pick<Console, 'warn'|'info'>|null,
  *   onReport?: (diffs: import('./core.js').Diff[], context: {skeleton: import('./core.js').Template, real: import('./core.js').Template, element: Element, name: string}) => void
  * }} [options]
@@ -173,7 +173,16 @@ function imagesSettled(el, timeout) {
  */
 export function watch(
   container,
-  { skeleton = '[data-sk-root]', selector = '[data-sk]', tolerance = 1, name = '', settle = 3000, logger = console, onReport } = {},
+  {
+    skeleton = '[data-sk-root]',
+    selector = '[data-sk]',
+    tolerance = 1,
+    textWidth = false,
+    name = '',
+    settle = 3000,
+    logger = console,
+    onReport,
+  } = {},
 ) {
   assertElement(container, 'watch');
   const view = viewOf(container);
@@ -208,7 +217,7 @@ export function watch(
     await nextFrame(view);
     if (stopped || !real.isConnected) return;
     const realTemplate = measure(real, { selector });
-    const diffs = compare(info.template, realTemplate, { tolerance });
+    const diffs = compare(info.template, realTemplate, { tolerance, textWidth });
     const label = info.name || `#${info.index}`;
     report(diffs, { logger, name: label, tolerance });
     onReport?.(diffs, { skeleton: info.template, real: realTemplate, element: real, name: label });

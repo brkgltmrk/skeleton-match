@@ -70,9 +70,24 @@ export function mergeLines(rects) {
   return lines.map((l) => ({ left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top }));
 }
 
+/** Cuts line rectangles to the element's box (overflowing or ellipsised text reports its full width). */
+function clipLines(lines, rect) {
+  const right = rect.left + rect.width;
+  const bottom = rect.top + rect.height;
+  const out = [];
+  for (const l of lines) {
+    const left = Math.max(l.left, rect.left);
+    const top = Math.max(l.top, rect.top);
+    const width = Math.min(l.left + l.width, right) - left;
+    const height = Math.min(l.top + l.height, bottom) - top;
+    if (width > 0 && height > 0) out.push({ left, top, width, height });
+  }
+  return out;
+}
+
 /**
  * Builds a template from viewport rectangles (e.g. getBoundingClientRect()).
- * Text items with `lines` produce one bone per line.
+ * Text items with `lines` produce one bone per line, clipped to the item's box.
  *
  * @param {Rect & {radius?: number}} root
  * @param {Array<Rect & {radius?: number, kind?: string, lines?: Rect[]}>} items
@@ -106,7 +121,7 @@ export function fromRects(root, items = [], { precision = 2 } = {}) {
     }
     const kind = KINDS.includes(item.kind) ? item.kind : 'block';
     const r = isNum(item.radius) && item.radius > 0 ? item.radius : 0;
-    const lines = kind === 'text' && Array.isArray(item.lines) ? mergeLines(item.lines) : [];
+    const lines = kind === 'text' && Array.isArray(item.lines) ? clipLines(mergeLines(item.lines), item) : [];
     if (lines.length > 0) {
       for (const line of lines) boxes.push(box(line, r, 'text'));
     } else {
@@ -210,13 +225,15 @@ export function toHTML(template, { unit = 'px', className = 'sk', boneClassName 
 /**
  * Differences between a skeleton and the real content, both as templates.
  * Box-by-box comparison only happens when the real template has boxes.
+ * The width of text lines depends on the words, not the layout, so it is
+ * ignored unless `textWidth` is true.
  *
  * @param {Template} skeleton
  * @param {Template} real
- * @param {{tolerance?: number}} [options] differences up to this many px are ignored
+ * @param {{tolerance?: number, textWidth?: boolean}} [options] differences up to `tolerance` px are ignored
  * @returns {Diff[]}
  */
-export function compare(skeleton, real, { tolerance = 1 } = {}) {
+export function compare(skeleton, real, { tolerance = 1, textWidth = false } = {}) {
   assertTemplate(skeleton);
   assertTemplate(real);
   if (!isNum(tolerance) || tolerance < 0) {
@@ -245,6 +262,7 @@ export function compare(skeleton, real, { tolerance = 1 } = {}) {
       const a = skeleton.boxes[i];
       const b = real.boxes[i];
       for (const prop of ['x', 'y', 'w', 'h']) {
+        if (prop === 'w' && !textWidth && a.kind === 'text' && b.kind === 'text') continue;
         check('box', i, a.kind, prop, a[prop], b[prop]);
       }
     }

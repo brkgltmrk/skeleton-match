@@ -81,6 +81,13 @@ describe('fromRects', () => {
     });
   });
 
+  test('line rectangles are clipped to the element (ellipsis, overflow)', () => {
+    const t = fromRects({ left: 0, top: 0, width: 100, height: 40 }, [
+      { left: 10, top: 10, width: 50, height: 20, kind: 'text', lines: [{ left: 10, top: 10, width: 400, height: 20 }, { left: 10, top: 30, width: 40, height: 20 }] },
+    ]);
+    assert.deepEqual(t.boxes, [{ x: 10, y: 10, w: 50, h: 20, r: 0, kind: 'text' }]);
+  });
+
   test('text without line rectangles keeps the element box', () => {
     const t = fromRects({ left: 0, top: 0, width: 10, height: 10 }, [{ left: 1, top: 2, width: 3, height: 4, kind: 'text', lines: [] }]);
     assert.deepEqual(t.boxes, [{ x: 1, y: 2, w: 3, h: 4, r: 0, kind: 'text' }]);
@@ -197,7 +204,7 @@ describe('compare', () => {
     const real = structuredClone(card());
     real.height = 352;
     real.boxes[1].y = 311.5;
-    real.boxes[2].w = 90.8; // within ±1px
+    real.boxes[0].w = 200.8; // within ±1px
 
     assert.deepEqual(compare(card(), real), [
       { target: 'root', index: null, kind: null, prop: 'height', skeleton: 340, real: 352, delta: 12 },
@@ -207,8 +214,15 @@ describe('compare', () => {
 
   test('tolerance 0 reports every change', () => {
     const real = structuredClone(card());
-    real.boxes[2].w = 90.8;
+    real.boxes[0].w = 200.5;
     assert.equal(compare(card(), real, { tolerance: 0 }).length, 1);
+  });
+
+  test('text line width is ignored unless textWidth is set', () => {
+    const real = structuredClone(card());
+    real.boxes[1].w = 60; // a shorter title
+    assert.deepEqual(compare(card(), real), []);
+    assert.deepEqual(compare(card(), real, { textWidth: true }).map((d) => d.prop), ['w']);
   });
 
   test('bone count mismatch', () => {
